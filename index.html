@@ -1,0 +1,155 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget&amp;Go</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget&amp;Go"><meta name="theme-color" content="#12122a">
+<meta name="claude:search" content="Application de budget et de courses : noter ses dépenses, planifier ses repas, générer sa liste de courses et suivre son budget alimentaire. Interface verte et safran pour mobile.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f5;--c:#fff;--t:#14231e;--m:#5d7068;--l:#dde7e2;--g:#0f6b4f;--on:#fff;--s:#e9a23b;--r:#c2453d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1714;--c:#17231f;--t:#e8f1ed;--m:#97aaa2;--l:#293a34;--g:#52c49b;--on:#082018;--r:#f0837a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1714;--c:#17231f;--t:#e8f1ed;--m:#97aaa2;--l:#293a34;--g:#52c49b;--on:#082018;--r:#f0837a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:16px 16px 100px}
+h1,h2,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}h1{font-size:28px}h2{font-size:19px;margin:24px 0 8px}.big{font-size:44px;font-weight:800}
+.card{background:var(--c);border-radius:18px;padding:16px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--l)}.row:last-child{border:0}.row>span{min-width:0;flex:1}
+small{color:var(--m);display:block}.red{color:var(--r)}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--l);border-radius:12px;background:var(--c);padding:10px;min-width:0;max-width:100%}
+button{cursor:pointer}.p{background:var(--g);color:var(--on);border-color:var(--g);font-weight:600}.x{border:0;background:none;color:var(--m);padding:8px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}form .w{grid-column:1/-1}
+.bar{height:16px;background:var(--l);border-radius:9px;display:flex;overflow:hidden;margin:10px 0}.bar i{background:var(--g)}.bar b{background:var(--s)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--c);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;max-width:124px;border:0;background:none;font-size:12px;color:var(--m);padding:10px 2px}nav button span{display:block;font-size:20px}nav .on{color:var(--g);font-weight:700}
+textarea{width:100%;height:120px}
+:root[data-theme=light]{--bg:#f7f2ea;--c:#fffdfa;--t:#1f2a24;--m:#6f766f;--l:#eae2d6;--g:#3f6b57;--on:#fff;--s:#c07a56;--r:#b4443a;color-scheme:light}
+:root[data-theme=dark]{--bg:#07070f;--c:#12122a;--t:#f3f2ff;--m:#9b99bd;--l:#282850;--g:#8b7cff;--on:#0b0820;--s:#ffa66b;--r:#ff6b6b;color-scheme:dark}
+.card{border:1px solid var(--l)}[data-theme=dark] .card{background:linear-gradient(#171735,#10101f)}
+[data-theme=dark] .p{background:#4b3fb5;color:#fff;border-color:#8b7cff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.chips button{flex:1 0 auto;border-radius:99px}.chips .on{background:var(--g);color:var(--on);border-color:var(--g)}
+.pill{display:inline-block;border:1px solid var(--l);border-radius:99px;padding:4px 10px;margin:3px;font-size:13px}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:6px}
+.gauge{display:block;width:100%;max-width:330px;margin:auto}.c{text-align:center}
+.thumb{width:76px;height:76px;border-radius:16px;display:grid;place-items:center;font-size:40px;flex:none;background:radial-gradient(circle,#fff 45%,#dfe8d8 47%,#c9d8c4)}
+input[type=checkbox]{appearance:none;width:24px;height:24px;border-radius:50%;padding:0;flex:none}input[type=checkbox]:checked{background:var(--g);box-shadow:inset 0 0 0 4px var(--c)}
+nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id),C=['Alimentation','Logement','Transports','Santé','Loisirs','Restaurants','Shopping','Abonnements','Éducation','Factures','Salaire','Autres'];
+const J=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+/* Prix fictifs indicatifs, modifiables : [prix, unité de référence, rayon] */
+const P0={'pâtes':[2,'kg','Épicerie'],'riz':[2.5,'kg','Épicerie'],'lentilles':[3.5,'kg','Épicerie'],'tomates concassées':[2.2,'kg','Épicerie'],'œufs':[.3,'pièce','Frais'],'fromage râpé':[9,'kg','Frais'],'lait':[1.1,'l','Frais'],'poulet':[12,'kg','Boucherie'],'carottes':[1.8,'kg','Légumes'],'oignons':[2,'kg','Légumes'],'courgettes':[3,'kg','Légumes'],'pommes de terre':[1.8,'kg','Légumes'],'flocons d’avoine':[3,'kg','Épicerie'],'bananes':[2,'kg','Fruits']};
+/* nom, minutes, végétarien, étapes, ingrédients pour 1 personne [nom, quantité, unité] */
+const R=[
+['Pâtes à la tomate',20,1,'Faire revenir l’oignon émincé, ajouter les tomates et mijoter 10 min. Cuire les pâtes, mélanger, parsemer de fromage.',[['pâtes',100,'g'],['tomates concassées',150,'g'],['oignons',50,'g'],['fromage râpé',20,'g']]],
+['Dhal de lentilles',35,1,'Faire revenir oignon et carottes. Ajouter lentilles, tomates et 250 ml d’eau par personne ; cuire 25 min. Servir avec le riz cuit.',[['lentilles',70,'g'],['riz',60,'g'],['carottes',80,'g'],['oignons',50,'g'],['tomates concassées',100,'g']]],
+['Omelette aux pommes de terre',30,1,'Cuire les pommes de terre en dés à la poêle 20 min avec l’oignon, verser les œufs battus et cuire à cœur.',[['œufs',3,'pièce'],['pommes de terre',200,'g'],['oignons',40,'g']]],
+['Poulet, riz et courgettes',30,0,'Cuire le riz. Faire sauter le poulet en morceaux jusqu’à cuisson complète, ajouter les courgettes 10 min.',[['poulet',130,'g'],['riz',70,'g'],['courgettes',180,'g']]],
+['Gratin de courgettes',45,1,'Trancher les courgettes, battre œufs et lait, verser, couvrir de fromage. Four à 190 °C, 30 min.',[['courgettes',300,'g'],['œufs',1,'pièce'],['lait',100,'ml'],['fromage râpé',40,'g']]],
+['Porridge banane',10,1,'Cuire les flocons dans le lait 5 min en remuant, ajouter la banane.',[['flocons d’avoine',50,'g'],['lait',200,'ml'],['bananes',120,'g']]]];
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso(new Date());
+let S={ops:[],plan:{},pers:1,stock:[],extra:[],done:{},hist:[],prix:{},solde:0,budget:0,food:250,theme:''};
+try{S={...S,...JSON.parse(localStorage.getItem('bg1'))}}catch(e){}
+const addRec=x=>{R.push(x.r);for(const k in x.p)P0[k]??=x.p[k]};
+(S.ai??=[]).forEach(addRec);
+const getKey=()=>{try{return localStorage.getItem('bg_key')||''}catch(e){return''}};
+let busy=false,wish='';
+const clean=s=>String(s??'').replace(/[<>"'&`]/g,'’').trim().slice(0,900);
+const ask=()=>`Crée une recette réalisable en France. Envie : ${wish||'simple et économique'}. Aliments déjà chez moi : ${S.stock.map(s=>s.n).join(', ')||'aucun'}. Budget alimentaire mensuel : ${S.food} € pour ${S.pers} personne(s). Réponds uniquement en JSON : {"nom":"","min":30,"veg":true,"etapes":"","ingredients":[{"nom":"minuscules","q":100,"u":"g ou ml ou pièce","prix":2.5,"rayon":""}]}. "q" est la quantité pour 1 personne ; "prix" est une estimation en euros par kg, litre ou pièce. Réutilise si possible ces noms : ${Object.keys(P0).join(', ')}.`;
+function importRec(t){const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),p={};
+const ing=j.ingredients.map(i=>{let n=clean(i.nom).toLowerCase();const u=['g','ml','pièce'].includes(i.u)?i.u:'pièce',ref={g:'kg',ml:'l','pièce':'pièce'}[u],q=num(i.q),pr=num(i.prix);if(!n||!(q>0)||!(pr>=0||(i.prix==null||i.prix==='')&&P0[n]))throw `Recette non importée : quantité ou prix invalide pour « ${n||'un ingrédient'} ».`;if(P0[n]&&P0[n][1]!=ref)n+=` (${u})`;p[n]=[pr>=0?pr:0,ref,clean(i.rayon)||'Autres'];return[n,q,u]});
+if(!ing.length||!j.nom)throw 0;const x={r:[clean(j.nom),parseInt(j.min)||30,j.veg?1:0,clean(j.etapes),ing],p};S.ai.push(x);addRec(x);save();open=R.length-1;msg='Recette ajoutée en bas de la liste. Vérifiez quantités, cuisson et allergènes.'}
+async function ai(f,btn){msg='';const v=Object.fromEntries(new FormData(f));
+if(f.id=='key'){try{v.k.trim()?localStorage.setItem('bg_key',v.k.trim()):localStorage.removeItem('bg_key');msg='Clé mise à jour.'}catch(e){msg='Enregistrement impossible.'}}
+else if(f.id=='data'){try{const d=JSON.parse(v.j);if(!Array.isArray(d.ops))throw 0;localStorage.setItem('bg1',JSON.stringify(d));return location.reload()}catch(e){msg='Sauvegarde illisible : collez le texte complet.'}}
+else if(f.id=='imp'){try{importRec(v.j)}catch(e){msg=typeof e=='string'?e:'Réponse illisible : collez tout le texte JSON.'}}
+else{wish=v.w;if(btn?.value=='copy'){try{await navigator.clipboard.writeText(ask());msg='Demande copiée : collez-la dans Claude, puis rapportez la réponse ici.'}catch(e){msg='Copie refusée par le navigateur.'}}
+else if(!getKey())msg='Ajoutez d’abord une clé API dans Profil, ou utilisez « Copier la demande ».';
+else if(!busy){busy=true;draw();try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:2000,messages:[{role:'user',content:ask()}]})});
+if(!res.ok)throw res.status;const d=await res.json();importRec(d.content.map(c=>c.text||'').join(''))}catch(e){msg=typeof e=='string'?e:e===401?'Clé API refusée.':'La génération a échoué'+(typeof e=='number'?` (erreur ${e})`:'')+'. Vérifiez la connexion et le crédit API.'}busy=false}}
+draw();scrollTo(0,0)}
+let tab=0,edit=null,q='',fc='',fm=today.slice(0,7),open=-1,arm='',msg='';
+const save=()=>{try{localStorage.setItem('bg1',JSON.stringify(S))}catch(e){msg='Sauvegarde impossible sur ce navigateur.'}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}),cts=v=>Math.round(v*100);
+/* Lit un montant ou une quantité écrit à la française (1 200,50 ou 1.200,50). Renvoie NaN si la saisie est invalide ou ambiguë : jamais de 0 ni de valeur tronquée. */
+const num=v=>{if(typeof v=='number')return Number.isFinite(v)?cts(v)/100:NaN;
+const t=String(v??'').trim().replace(/^€\s*|\s*€$/g,'').replace(/\s+/g,' ');
+const m=t.match(/^([-−]?) ?([1-9]\d{0,2}(?: \d{3})+|[1-9]\d{0,2}(?:\.\d{3})+(?=,)|[1-9]\d{0,2}(?:\.\d{3}){2,}(?!\.)|\d+)?(?:[,.](\d{1,2}))?$/);
+if(!m||(m[2]===undefined&&m[3]===undefined))return NaN;
+const c=Number((m[2]||'0').replace(/[ .]/g,''))*100+Number((m[3]||'').padEnd(2,'0'));
+return Number.isSafeInteger(c)?(m[1]&&c?-c:c)/100:NaN};
+/* Message d'erreur, qui reprend ce qui a été saisi */
+const why=(label,raw,rule)=>{const t=String(raw??'').trim();
+return `${label} : ${t?`« ${esc(t)} » n’est pas accepté`:'la case est vide'}. ${/^\d{1,3}\.\d{3}$/.test(t)?`Le point seul est ambigu : pour les milliers, écrivez ${t.replace('.','')} ou ${t.replace('.',' ')}.`:isNaN(num(raw))?'Écrivez par exemple 1200, 1 200,50 ou 12,99.':rule}`};
+const sum=a=>a.reduce((s,o)=>s+cts(o.a),0)/100,month=m=>S.ops.filter(o=>o.d.startsWith(m)),spent=(m,c)=>sum(month(m).filter(o=>o.t=='d'&&(!c||o.c==c)));
+const price=n=>S.prix[n]??P0[n]?.[0]??0,cost=(n,q,u)=>price(n)*(u=='g'||u=='ml'?q/1000:q);
+const recCost=r=>r[4].reduce((s,i)=>s+cost(...i),0);
+/* besoins = repas planifiés, moins le stock, moins ce qui est déjà acheté */
+function list(){const need={};Object.values(S.plan).forEach(i=>R[i][4].forEach(([n,q,u])=>{need[n]??={n,q:0,u};need[n].q+=q*S.pers}));
+const a=Object.values(need).map(x=>{const have=S.stock.filter(s=>s.n.toLowerCase()==x.n&&s.u==x.u&&(!s.exp||s.exp>=today)).reduce((t,s)=>t+s.q,0);x.q=Math.max(0,x.q-have);x.e=cost(x.n,x.q,x.u);x.r=P0[x.n][2];return x}).filter(x=>x.q);
+return a.concat(S.extra.map((x,i)=>({...x,x:i,r:'Ajouts manuels'})))}
+const opts=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const del=k=>`<button class="x" data-del="${k}">${arm==k?'Confirmer ?':'✕'}</button>`;
+const opRow=o=>`<div class="row"><span>${esc(o.n)}<small>${o.c}, ${o.d.split('-').reverse().join('/')}${o.t=='p'?', prévue':''}</small></span><b class="${o.t=='r'?'':o.t=='p'?'red':''}">${o.t=='r'?'+':'−'}${eur(o.a)}</b>${o.t=='p'?`<button data-pay="${o.id}">Payée</button>`:''}<button class="x" data-ed="${o.id}">✎</button>${del('ops:'+o.id)}</div>`;
+function envelope(){const s=spent(today.slice(0,7),'Alimentation'),e=list().filter(x=>!S.done[x.n]||x.x!=null).reduce((t,x)=>t+cts(x.e),0)/100,left=(cts(S.food)-cts(s)-cts(e))/100,w=v=>Math.min(100,v/(S.food||1)*100);
+return `<div class="card">Reste pour manger ce mois-ci, courses prévues déduites<div class="big ${left<0?'red':''}">${eur(left)}</div><div class="bar"><i style="width:${w(s)}%"></i><b style="width:${w(e)}%"></b></div><small>🟢 Dépensé ${eur(s)}</small><small>🟠 Prochaines courses (estimation) ${eur(e)}</small><small>Budget ${eur(S.food)}</small>${cts(s)+cts(e)>cts(S.food)*.8?'<b class="red">Attention : plus de 80 % du budget est engagé.</b>':''}</div>`}
+const COL=['#2f86ff','#19d3a2','#ff9466','#55c7e8','#7c4dff','#ffb45c','#ff5d8f','#9ad14b','#c56cf0','#f4d35e','#4dd0c8','#8d93ab'];
+const EMO=['🍝','🍛','🍳','🍗','🥒','🥣'];let day=(new Date().getDay()+6)%7;
+function gauge(){const m=today.slice(0,7),total=spent(m),max=Math.max(S.budget,total)||1,cats=C.map((c,i)=>[c,spent(m,c),COL[i]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+let seg='';for(let k=0;k<23;k++){const at=(k+.5)/23*max;let acc=0,col='var(--l)';for(const x of cats){acc+=x[1];if(at<=acc){col=x[2];break}}
+seg+=`<rect x="18" y="135" width="36" height="9" rx="4.5" fill="${col}" transform="rotate(${k*180/22} 160 140)"/>`}
+return `<div class="card c"><svg class="gauge" viewBox="0 0 320 150" role="img" aria-label="Dépenses du mois">${seg}<text x="160" y="108" text-anchor="middle" fill="currentColor" font-size="13">Dépensé ce mois</text><text x="160" y="138" text-anchor="middle" fill="currentColor" font-size="28" font-weight="800">${eur(total)}</text></svg>${cats.map(x=>`<span class="pill"><i style="background:${x[2]}"></i>${x[0]} ${eur(x[1])}</span>`).join('')}<small>${S.budget?'Limite mensuelle : '+eur(S.budget):'Définissez votre budget du mois dans Profil.'}</small></div>`}
+const chips=()=>{const n=new Date();return `<div class="chips">${[-4,-3,-2,-1,0,1].map(k=>{const d=new Date(n.getFullYear(),n.getMonth()+k,1),v=iso(d).slice(0,7);return `<button type="button" data-m="${v}" class="${v==fm?'on':''}">${d.toLocaleDateString('fr-FR',{month:'short'})}</button>`}).join('')}</div>`};
+const views=[
+()=>{const m=today.slice(0,7),r=sum(month(m).filter(o=>o.t=='r')),d=spent(m),solde=(cts(S.solde)+cts(sum(S.ops.filter(o=>o.t=='r')))-cts(sum(S.ops.filter(o=>o.t=='d'))))/100;
+const cats=C.map(c=>[c,spent(m,c)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+const pre=S.ops.filter(o=>o.t=='p').sort((a,b)=>a.d.localeCompare(b.d));
+return `<h1>Budget&amp;Go</h1>${gauge()}${envelope()}<div class="card"><div class="row"><span>Solde disponible</span><b>${eur(solde)}</b></div><div class="row"><span>Revenus du mois</span><b>${eur(r)}</b></div><div class="row"><span>Dépenses du mois</span><b>${eur(d)}</b></div><div class="row"><span>Reste sur le budget mensuel</span><b class="${S.budget&&d>S.budget*.8?'red':''}">${S.budget?eur((cts(S.budget)-cts(d))/100):'à définir dans Profil'}</b></div></div>
+<h2>Dépenses prévues</h2><div class="card">${pre.map(opRow).join('')||'Rien de prévu.'}</div>`},
+()=>{const o=S.ops.find(x=>x.id==edit)||{t:'d',d:today,c:'Alimentation',n:'',a:''};
+const l=S.ops.filter(x=>x.d.startsWith(fm)&&(!fc||x.c==fc)&&x.n.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.d.localeCompare(a.d));
+return `<h1>Mon argent</h1><form id="op" class="card"><select name="t"><option value="d">Dépense</option><option value="r" ${o.t=='r'?'selected':''}>Revenu</option><option value="p" ${o.t=='p'?'selected':''}>Dépense prévue</option></select><input name="a" inputmode="decimal" placeholder="Montant €" value="${o.a}" required><input class="w" name="n" placeholder="Description" value="${esc(o.n)}" required><select name="c">${opts(C,o.c)}</select><input type="date" name="d" value="${o.d}" required><button class="p w">${edit?'Enregistrer':'Ajouter'}</button></form>
+<h2>Opérations</h2><form class="card"><div class="w">${chips()}</div><select data-f="fc"><option value="">Toutes</option>${opts(C,fc)}</select><input class="w" data-f="q" placeholder="Rechercher puis valider" value="${esc(q)}"></form><div class="card">${l.map(opRow).join('')||'Aucune opération sur cette période.'}</div>`},
+()=>`<h1>Mes repas</h1><div class="chips">${J.map((j,d)=>`<button data-day="${d}" class="${d==day?'on':''}">${j.slice(0,3)}</button>`).join('')}</div><div class="card">Personnes <select data-s="pers">${opts([1,2,3,4,5,6],S.pers)}</select></div><h2>${J[day]}</h2>${['Matin','Midi','Soir'].map(m=>{const v=S.plan[day+m];return `<div class="card row"><div class="thumb">${EMO[v]??'🍽️'}</div><span><small>${m}</small><select style="width:100%" data-plan="${day}${m}"><option value="">Choisir un plat</option>${R.map((r,i)=>`<option value="${i}" ${v===i?'selected':''}>${r[0]}</option>`).join('')}</select></span></div>`}).join('')}
+<h2>Créer une recette avec l’IA</h2><form id="ai" class="card"><input class="w" name="w" placeholder="Envie : rapide, végétarien…" value="${esc(wish)}"><button class="p" ${busy?'disabled':''}>${busy?'Génération…':'Générer'}</button><button value="copy">Copier la demande</button></form><form id="imp" class="card"><textarea class="w" name="j" placeholder="Ou collez ici la réponse de Claude"></textarea><button class="w">Importer la recette</button></form><h2>Recettes</h2>${R.map((r,i)=>`<div class="card"><div class="row" data-open="${i}"><div class="thumb">${EMO[i]??'🍽️'}</div><span><b>${r[0]}</b><small>${r[1]} min${r[2]?', végétarien':''}, environ ${eur(recCost(r))} par personne (estimation)</small></span>${open==i?'▲':'▼'}</div>${open==i?`<p>${r[4].map(x=>`${x[1]*S.pers} ${x[2]} ${x[0]}`).join('<br>')}</p><p>${r[3]}</p>`:''}</div>`).join('')}`,
+()=>{const l=list(),g=[...new Set(l.map(x=>x.r))];
+return `<h1>Mes courses</h1><p>${l.filter(x=>S.done[x.n]).length} sur ${l.length} cochés</p>${envelope()}<div>${g.map(r=>`<div class="card"><h2 style="margin:0">${r}</h2>${l.filter(x=>x.r==r).map(x=>`<div class="row"><input type="checkbox" data-done="${esc(x.n)}" ${S.done[x.n]?'checked':''}><span>${esc(x.n)}<small>${x.x!=null?eur(x.e):`${x.q} ${x.u}, ≈ ${eur(x.e)}`}</small></span>${x.x!=null?del('extra:'+x.x):`<input style="width:74px" inputmode="decimal" aria-label="Prix par ${P0[x.n][1]}" data-prix="${x.n}" value="${price(x.n)}"><small>€/${P0[x.n][1]}</small>`}</div>`).join('')}</div>`).join('')||'Planifiez des repas pour créer la liste.'}<small>Prix fictifs d’exemple : remplacez-les par ceux de votre magasin.</small></div>
+<form id="extra" class="card"><input name="n" placeholder="Autre produit" required><input name="e" inputmode="decimal" placeholder="Prix estimé €" required><button class="w">Ajouter à la liste</button></form>
+<form id="buy" class="card"><b class="w">J’ai fait mes courses</b><input class="w" name="a" inputmode="decimal" placeholder="Total payé €"><select class="w" name="link"><option value="">Créer une nouvelle dépense</option>${S.ops.filter(o=>o.t=='d'&&o.c=='Alimentation'&&!S.hist.some(h=>h.op==o.id)).map(o=>`<option value="${o.id}">Déjà saisie : ${esc(o.n)}, ${eur(o.a)}</option>`).join('')}</select><button class="p w">Valider les produits cochés</button></form>
+<h2>Chez moi</h2><form id="stock" class="card"><input name="n" placeholder="Aliment" list="al" required><datalist id="al">${opts(Object.keys(P0))}</datalist><input name="q" inputmode="decimal" placeholder="Quantité" required><select name="u">${opts(['g','ml','pièce'])}</select><input type="date" name="exp" aria-label="Date limite"><button class="w">Ajouter au stock</button></form><div class="card">${S.stock.map((s,i)=>`<div class="row"><span>${esc(s.n)}<small class="${s.exp&&s.exp<=iso(new Date(Date.now()+2592e5))?'red':''}">${s.q} ${s.u}${s.exp?', date : '+s.exp.split('-').reverse().join('/'):''}</small></span>${del('stock:'+i)}</div>`).join('')||'Stock vide.'}</div>
+<h2>Anciennes courses</h2><div class="card">${S.hist.map(h=>`<div class="row"><span>${h.d}<small>${esc(h.items)}</small></span></div>`).join('')||'Aucune.'}</div>`},
+()=>`<h1>Profil</h1><form id="set" class="card"><label>Solde de départ €<input class="w" name="solde" value="${S.solde}"></label><label>Budget du mois €<input name="budget" value="${S.budget}"></label><label>Budget alimentaire €<input name="food" value="${S.food}"></label><label>Apparence<br><select name="theme"><option value="">Selon l’espace</option><option value="light" ${S.theme=='light'?'selected':''}>Clair</option><option value="dark" ${S.theme=='dark'?'selected':''}>Sombre</option></select></label><button class="p w">Enregistrer</button></form><form id="key" class="card"><label class="w">Clé API Claude (facultative, payante à l’usage)<input style="width:100%" type="password" name="k" autocomplete="off" placeholder="${getKey()?'Clé enregistrée, vide = supprimer':'sk-ant-…'}"></label><button class="w">Enregistrer la clé</button></form><form id="data" class="card"><textarea class="w" name="j" placeholder="Coller une sauvegarde pour la restaurer"></textarea><button class="w">Restaurer (remplace les données)</button></form><div class="card">Vos données restent dans ce navigateur. Copiez ce texte pour les sauvegarder.<textarea readonly>${esc(JSON.stringify(S))}</textarea><button data-del="all:0">${arm=='all:0'?'Confirmer l’effacement ?':'Effacer toutes mes données'}</button></div>`];
+function draw(){document.documentElement.dataset.theme=S.theme||(tab==2||tab==3?'light':'dark');
+$('app').innerHTML=(msg?`<div class="card red">${msg}</div>`:'')+views[tab]();
+const IC=['M3 11l9-8 9 8M5 10v10h14V10','M3 7h18v12H3zM3 11h18','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4','M3 4h2l3 12h10l3-8H6M9 20h.01M17 20h.01','M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-7 16-7 16 0'];
+$('nav').innerHTML=['Accueil','Finances','Repas','Courses','Profil'].map((x,i)=>`<button data-tab="${i}" class="${i==tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${IC[i]}"/></svg>${x}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-del],[data-ed],[data-pay],[data-open],[data-day],[data-m]');if(!b)return;const d=b.dataset;msg='';
+if(d.tab){tab=+d.tab;arm='';edit=null;scrollTo(0,0)}
+if(d.day)day=+d.day;if(d.m)fm=d.m;
+if(d.open)open=open==d.open?-1:+d.open;
+if(d.ed){edit=d.ed;tab=1;scrollTo(0,0)}
+if(d.pay){const o=S.ops.find(x=>x.id==d.pay);o.t='d';o.d=today}
+if(d.del){if(arm!=d.del)arm=d.del;else{const[k,i]=d.del.split(':');if(k=='all'){try{localStorage.removeItem('bg1');localStorage.removeItem('bg_key')}catch(x){}location.reload();return}if(k=='ops')S.ops=S.ops.filter(o=>o.id!=i);else S[k].splice(+i,1);arm=''}}
+save();draw()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.f){if(d.f=='q')q=t.value;if(d.f=='fc')fc=t.value;if(d.f=='fm')fm=t.value}
+else if(d.plan){if(t.value==='')delete S.plan[d.plan];else S.plan[d.plan]=+t.value}
+else if(d.s)S.pers=+t.value;else if(d.done)S.done[d.done]=t.checked;
+else if(d.prix){const v=num(t.value);if(v>=0){S.prix[d.prix]=v;msg=''}else{msg=why('Prix de '+esc(d.prix),t.value,'Le prix ne peut pas être négatif.')+' L’ancien prix est conservé.';scrollTo(0,0)}}else return;save();draw()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));msg='';
+if(['ai','imp','key','data'].includes(f.id))return ai(f,e.submitter);
+const typed={...v},bad=(label,key,rule='Le nombre doit être supérieur à 0.')=>{msg=why(label,typed[key],rule);draw();const g=$(f.id);for(const k in typed){const el=g?.elements?.[k];if(el)el.value=typed[k]}scrollTo(0,0)};
+if(f.id=='op'){v.a=num(v.a);if(!(v.a>0))return bad('Montant','a');if(edit)Object.assign(S.ops.find(o=>o.id==edit),v);else S.ops.push({...v,id:String(Date.now())});edit=null;fm=v.d.slice(0,7)}
+else if(f.id=='extra'){const n=num(v.e);if(!(n>=0))return bad('Prix estimé','e','Le prix ne peut pas être négatif.');S.extra.push({n:v.n,e:n})}
+else if(f.id=='stock'){const n=num(v.q);if(!(n>0))return bad('Quantité','q');S.stock.push({...v,n:v.n.trim().toLowerCase(),q:n})}
+else if(f.id=='set'){const a=num(v.solde),b=num(v.budget),c=num(v.food);if(isNaN(a))return bad('Solde de départ','solde');if(!(b>=0))return bad('Budget du mois','budget','Le budget ne peut pas être négatif.');if(!(c>=0))return bad('Budget alimentaire','food','Le budget ne peut pas être négatif.');Object.assign(S,{solde:a,budget:b,food:c,theme:v.theme});msg='Réglages enregistrés.'}
+else if(f.id=='buy'){const got=list().filter(x=>S.done[x.n]);if(!got.length){msg='Cochez d’abord les produits achetés.';draw();scrollTo(0,0);return}
+let id=v.link;if(!id){const a=num(v.a);if(!(a>0))return bad('Total payé','a');id=String(Date.now());S.ops.push({id,t:'d',a,n:'Courses',c:'Alimentation',d:today})}
+got.forEach(x=>{if(x.x==null)S.stock.push({n:x.n,q:x.q,u:x.u})});S.extra=S.extra.filter(x=>!S.done[x.n]);
+S.hist.unshift({d:today.split('-').reverse().join('/'),op:id,items:got.map(x=>x.n).join(', ')});S.done={};msg='Courses enregistrées, stock et budget mis à jour.';scrollTo(0,0)}
+else{f.querySelector('[data-f=q]')&&(q=f.querySelector('[data-f=q]').value)}
+save();draw()});
+draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
