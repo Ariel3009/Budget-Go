@@ -1,5 +1,5 @@
 window.BG_CONFIG = {
-  url: 'https://uejhdcrsifncpbayvwzg.supabase.co/rest/v1/',
+  url: 'https://uejhdcrsifncpbayvwzg.supabase.co',
   cle: 'sb_publishable_7z11RnNr4dUXQoW60ZFXaw_p_Aei2in',
   paiement: false
 };
