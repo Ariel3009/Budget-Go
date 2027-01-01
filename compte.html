@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>Budget&amp;Go : compte et Premium</title>
+<style>:root{--bg:#f7f3ec;--c:#fffdf9;--t:#1f2a24;--l:#e6ded1;--g:#3f6b57;--on:#fff}@media(prefers-color-scheme:dark){:root{--bg:#090914;--c:#171633;--t:#f4f3ff;--l:#2d2b55;--g:#5b48d0}}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}main{max-width:620px;margin:auto;padding:14px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:16px;margin:12px 0}input:not([type=checkbox]),button{box-sizing:border-box;width:100%;min-height:46px;margin:5px 0;border-radius:12px;border:1px solid var(--l);background:var(--c);color:var(--t);font:inherit;padding:8px 12px}
+button.p{background:var(--g);color:var(--on);font-weight:700}button:disabled{opacity:.5}a{color:inherit}.price{font-size:28px;font-weight:800}#msg{position:sticky;top:0;border-color:var(--g)}[hidden]{display:none}</style></head>
+<body><main><p><a href="index.html">‹ Retour à l’application</a></p><h1>Mon compte</h1><div id="msg" class="card" role="status" hidden></div>
+<div id="off" class="card">Les comptes et la synchronisation ne sont <b>pas encore activés</b>. Vos données restent sur cet appareil.</div>
+<form id="login" class="card" hidden><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe (8 caractères au moins)<input name="pw" type="password" autocomplete="current-password" minlength="8"></label>
+<button class="p" value="connexion">Se connecter</button><button value="inscription">Créer un compte</button><button value="oubli" formnovalidate>Mot de passe oublié</button></form>
+<form id="newpw" class="card" hidden><label>Nouveau mot de passe<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><button class="p">Enregistrer</button></form>
+<div id="me" class="card" hidden><b id="who"></b><p id="state"></p><div id="conflict" hidden><p>Cet appareil et votre compte contiennent des données différentes. Choisissez : rien n’est mélangé.</p><button data-a="local">Garder les données de cet appareil</button><button data-a="distant">Garder les données du compte</button><button data-a="export">Télécharger d’abord une copie de cet appareil</button></div>
+<button data-a="now" class="p">Synchroniser maintenant</button><button data-a="distant">Récupérer la copie en ligne</button><button data-a="portail" id="portal">Gérer ou résilier mon abonnement</button><button data-a="out">Se déconnecter</button><button data-a="del">Supprimer mon compte</button><small>Après déconnexion, les données restent sur cet appareil.</small></div>
+<h2>Budget&amp;Go Premium</h2><div class="card"><b>Gratuit, pour toujours</b><p>Toutes les fonctions actuelles : suivi, récurrences, prévisions sur 6 mois, graphiques, conseils, courses, repas, export et restauration.</p></div>
+<div class="card"><b>Inclus dans Premium aujourd’hui</b><p>Synchronisation entre vos appareils et sauvegarde en ligne.</p><b>Prévu, pas encore disponible</b><p>Prévisions avancées, statistiques détaillées, comparaisons historiques et nouvelles fonctions intelligentes.</p></div>
+<div class="card"><div class="price">2,99 € / mois</div><button class="p" data-a="mensuel">Choisir le mensuel</button><hr><div class="price">19,99 € / an</div><small>Environ 44 % de moins que 12 mensualités.</small><button class="p" data-a="annuel">Choisir l’annuel</button>
+<label><input type="checkbox" id="cgv"> J’accepte les conditions ci-dessous.</label><p id="nopay"><small>Les paiements ne sont pas encore ouverts : rien ne peut être débité.</small></p></div>
+<details class="card"><summary>Conditions (PROJET à compléter et faire valider avant toute vente)</summary><p>Vendeur : [nom, statut, adresse, SIREN, e-mail]. Abonnement renouvelé automatiquement à la fin de chaque période au prix affiché, TVA : [à préciser]. Résiliation à tout moment avec « Gérer ou résilier mon abonnement » ; l’accès reste ouvert jusqu’à la fin de la période payée. Rétractation de 14 jours et remboursement : [modalités]. Après résiliation, la copie en ligne reste récupérable. Données : adresse e-mail et données saisies, hébergées chez Supabase ; paiements traités par Stripe. Accès, export et suppression sur demande ou depuis cette page. Médiateur de la consommation : [coordonnées].</p></details></main>
+<script src="config.js"></script><script src="cloud.js"></script><script>
+const $=id=>document.getElementById(id),say=t=>{$('msg').textContent=t;$('msg').hidden=!t};let recovery=false,armed=false;
+const TXT={ok:'Données à jour.',envoye:'Données envoyées.',recu:'Données reçues sur cet appareil.',gratuit:'Compte gratuit : la synchronisation fait partie de Premium.',conflit:'Choix nécessaire ci-dessous.',illisible:'Données illisibles : rien n’a été modifié.',attente:'Données en cours de modification, réessayez.'};
+async function show(choice){const s=BG.session();$('off').hidden=BG.on;$('login').hidden=!BG.on||!!s;$('me').hidden=!s||recovery;$('newpw').hidden=!recovery;
+document.querySelectorAll('[data-a=mensuel],[data-a=annuel]').forEach(b=>b.disabled=!(s&&BG.C.paiement));$('nopay').hidden=!!BG.C.paiement;$('portal').hidden=!BG.C.paiement;
+if(!s||recovery)return;$('who').textContent=s.user.email;try{const r=await BG.sync(choice);$('state').textContent=TXT[r]||'';$('conflict').hidden=r!='conflit'}catch(e){$('state').textContent='Synchronisation impossible : '+e.message}}
+const safely=async f=>{say('');try{await f()}catch(e){say(e.message)}};
+$('login').onsubmit=e=>{e.preventDefault();const f=e.target,a=e.submitter.value,m=f.email.value,p=f.pw.value;safely(async()=>{if(a!='oubli'&&p.length<8)throw new Error('Mot de passe : 8 caractères au moins.');
+if(a=='oubli'){await BG.oubli(m);say('Si un compte existe, un e-mail vient d’être envoyé.')}else if(a=='inscription'){if(!await BG.inscription(m,p))say('Ouvrez l’e-mail de confirmation pour activer votre compte.')}else await BG.connexion(m,p);await show()})};
+$('newpw').onsubmit=e=>{e.preventDefault();safely(async()=>{await BG.motDePasse(e.target.pw.value);recovery=false;say('Mot de passe changé.');await show()})};
+document.addEventListener('click',e=>{const a=e.target.dataset?.a;if(!a)return;safely(async()=>{
+if(a=='local'||a=='distant')await show(a);else if(a=='now')await show();
+else if(a=='out'){await BG.deconnexion();await show()}
+else if(a=='export'){const u=URL.createObjectURL(new Blob([localStorage.getItem('bg1')||'{}'],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='budgetgo-avant-synchro.json';l.click()}
+else if(a=='del'){if(!armed){armed=true;say('Touchez encore une fois pour supprimer le compte et la copie en ligne.')}else{await BG.supprimer();say('Compte supprimé.');await show()}}
+else{if(a!='portail'&&!$('cgv').checked)throw new Error('Acceptez d’abord les conditions.');await BG.paiement(a)}})});
+safely(async()=>{recovery=await BG.retourEmail()=='recovery';await show()});
+</script></body></html>
