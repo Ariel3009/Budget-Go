@@ -1,5 +1,5 @@
 window.BG_CONFIG = {
-  url: 'https://TON-PROJET.supabase.co',
-  cle: 'sb_publishable_TA_CLE',
+  url: 'https://uejhdcrsifncpbayvwzg.supabase.co/rest/v1/',
+  cle: 'sb_publishable_7z11RnNr4dUXQoW60ZFXaw_p_Aei2in',
   paiement: false
 };
